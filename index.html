@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NetFlow · Campus simulator</title>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <rect width="36" height="36" rx="10" fill="#285ced" />
+            <path
+              d="M6 22L13 13L22 23L30 13"
+              stroke="white"
+              fill="none"
+              stroke-width="2.6"
+            />
+            <g fill="white">
+              <circle cx="7" cy="21" r="3" />
+              <circle cx="13" cy="13" r="3" />
+              <circle cx="22" cy="23" r="3" />
+              <circle cx="29" cy="14" r="3" />
+            </g></svg
+          >NetFlow<small>Campus network simulator</small>
+        </div>
+        <button id="reset">Reset simulation</button>
+      </div>
+    </header>
+    <main>
+      <div class="row intro">
+        <div>
+          <h1>Campus overview</h1>
+          <p>Explore how user activity affects bandwidth across campus.</p>
+        </div>
+        <div
+          class="tabs"
+          id="scenarios"
+          role="group"
+          aria-label="Traffic preset"
+        ></div>
+      </div>
+      <div class="metrics card" id="metrics"></div>
+      <div class="grid">
+        <section class="map card">
+          <div class="row">
+            <h2 id="mapTitle">Network map</h2>
+            <div class="legend" id="legend"></div>
+          </div>
+          <div class="canvas"><div class="stage" id="stage"></div></div>
+          <footer id="hint">
+            Select a building to adjust its network settings.
+          </footer>
+        </section>
+        <section class="card panel">
+          <h2 id="panelTitle">Simulation controls</h2>
+          <select id="building" aria-label="Building"></select>
+          <div class="control">
+            <div class="row">
+              <label for="users">Active users</label
+              ><output id="userOut"></output>
+            </div>
+            <input id="users" type="range" min="0" max="500" step="5" />
+            <div class="row ends"><span>0</span><span>500</span></div>
+          </div>
+          <div class="control">
+            <div class="row">
+              <label for="capacity">Bandwidth</label
+              ><output id="capOut"></output>
+            </div>
+            <input id="capacity" type="range" min="100" max="2000" step="50" />
+            <div class="row ends"><span>100 Mbps</span><span>2 Gbps</span></div>
+          </div>
+          <div class="control">
+            <strong>Activity per user</strong>
+            <div
+              id="activities"
+              role="group"
+              aria-label="Activity per user"
+              class="activities"
+            ></div>
+          </div>
+          <div class="result" id="result" aria-live="polite"></div>
+        </section>
+      </div>
+      <section class="card bottom">
+        <div class="row">
+          <h2>Building breakdown</h2>
+          <button id="export">Export CSV</button>
+        </div>
+        <div class="scroll">
+          <table aria-label="Current building loads">
+            <thead>
+              <tr>
+                <th>Building</th>
+                <th>Active users</th>
+                <th>Demand</th>
+                <th>Bandwidth</th>
+                <th>Load</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p style="font-size: 12px">
+          Simulated data. Load = users × Mbps per user ÷ building bandwidth.
+          High load starts at 80%. Demand above 100% causes congestion.
+        </p>
+      </section>
+
+      <section class="card bottom planner">
+        <div class="row">
+          <h2>Bandwidth planner</h2>
+          <button id="undo" hidden>Undo plan</button>
+        </div>
+        <p>
+          Compare a new allocation with the current network. Changes apply only
+          to this simulation.
+        </p>
+        <div class="options">
+          <label
+            >Strategy<select id="strategy">
+              <option value="balance">Redistribute existing bandwidth</option>
+              <option value="upgrade">Upgrade overloaded links</option>
+            </select></label
+          >
+          <label id="priceLabel" hidden
+            >Monthly RM per extra 50 Mbps (example)<input
+              type="number"
+              id="price"
+              min="0"
+              max="100000"
+              step="0.01"
+              value="50"
+          /></label>
+        </div>
+        <p id="explanation"></p>
+        <div class="scroll">
+          <table aria-label="Proposed bandwidth">
+            <thead>
+              <tr>
+                <th>Building</th>
+                <th>Current</th>
+                <th>Proposed</th>
+                <th>Load before</th>
+                <th>Load after</th>
+                <th>Unmet demand</th>
+              </tr>
+            </thead>
+            <tbody id="proposals"></tbody>
+          </table>
+        </div>
+        <div class="row summary">
+          <div id="estimate" aria-live="polite"></div>
+          <button id="apply">Apply plan</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
